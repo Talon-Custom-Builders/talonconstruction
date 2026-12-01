@@ -129,9 +129,10 @@
         "Before any of that happens, there is planning. For Talon, that planning begins when we receive the drawings and start working through the project one piece at a time.",
         "It's detailed work, and most of it isn't particularly glamorous. But it creates something we value highly: clarity. And clarity is a very good place to start a custom home."
       ],
-      "image": "",
-      "image_wide": "",
-      "image_alt": "Talon Construction Company reviewing architectural plans during custom home preconstruction planning",
+      "image": "/assets/proposal-planning-800.jpg",
+      "image_wide": "/assets/proposal-planning-1200.jpg",
+      "image_wide_ratio": "1200 / 630",
+      "image_alt": "A 3D model of a custom log home with a cutaway showing the interior, resting on a spread of architectural blueprints and rolled plans",
       "cta_heading": "Planning a custom home or substantial remodel?",
       "cta_body": "Talon Construction Company works on custom homes, major remodels and substantial residential projects throughout Penn Valley, Lake Wildwood, Nevada County and surrounding communities. Have plans already? Bring them to us. We'll start by studying them.",
       "cta_href": "/#contact",
