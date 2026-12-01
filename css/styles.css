@@ -993,3 +993,14 @@ h2 { font-size: clamp(1.7rem, 3.4vw, 2.4rem); }
 .post-author-box p { margin: 0 0 6px; }
 .post-author-name { font-family: var(--font-display); font-weight: 700; }
 .post-author-role { font-size: 0.85rem; color: var(--ink); }
+
+/* Journal link in the header, next to the phone number. */
+.header-link { font-family: var(--font-body); font-size: 0.9rem; font-weight: 600; color: inherit; text-decoration: none; margin-right: 18px; }
+.header-link:hover { text-decoration: underline; }
+@media (max-width: 560px) { .header-link { display: none; } }
+
+/* Cite / share block at the foot of a post. */
+.post-cite { margin: 28px 0 8px; font-size: 0.9rem; }
+.post-cite h2 { font-size: 1rem; margin: 0 0 8px; }
+.post-cite p { margin: 0 0 8px; }
+.post-cite code { display: block; padding: 8px 10px; background: var(--bone); word-break: break-all; font-size: 0.82rem; }

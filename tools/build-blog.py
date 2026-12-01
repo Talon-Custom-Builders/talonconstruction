@@ -112,7 +112,7 @@ HEAD = """<!DOCTYPE html>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/styles.css?v=8">
+  <link rel="stylesheet" href="/css/styles.css?v=9">
   <meta property="og:title" content="{title}">
   <meta property="og:description" content="{description}">
   <meta property="og:image" content="{og_image}">
@@ -138,6 +138,7 @@ HEAD = """<!DOCTYPE html>
         <span class="brand-name">Talon Construction Company</span>
       </a>
       <nav class="header-actions">
+        <a href="/journal/" class="header-link">The Journal</a>
         <a href="tel:+15304323633" class="header-phone">(530)&nbsp;432&#8209;3633</a>
         <a href="/#contact" class="btn btn-gold">Start Your Project</a>
       </nav>
@@ -444,6 +445,22 @@ def post_page(post, newer, older):
            inline(post.get("author_bio", "")))
     ) if post.get("author") else ""
 
+    cite_url = "%s/journal/%s/" % (SITE, post["slug"])
+    cite_by = (post.get("author") + ", ") if post.get("author") else ""
+    share_q = html.escape(cite_url, quote=True)
+    cite_html = (
+        '<div class="wrap wrap-reading"><section class="post-cite" aria-label="Link to or cite this post">'
+        '<h2>Link to or cite this post</h2>'
+        '<p>Writing about custom home planning in Nevada County? You are welcome to link to this page.</p>'
+        '<code>%s</code>'
+        '<p>Cite as: %s&ldquo;%s,&rdquo; Talon Construction Company, %s.</p>'
+        '<p><a href="https://www.facebook.com/sharer/sharer.php?u=%s" rel="noopener">Share on Facebook</a> &middot; '
+        '<a href="mailto:?subject=%s&amp;body=%s">Send by email</a></p>'
+        '</section></div>'
+        % (esc(cite_url), esc(cite_by), esc(post["title"]), pretty_date(post["date"]),
+           share_q, attr(post["title"]), share_q)
+    )
+
     return head + """
     <article class="post">
       <div class="wrap wrap-reading">
@@ -459,6 +476,7 @@ def post_page(post, newer, older):
 {body}
       </div>
       {authorbox}
+      {cite}
       <div class="wrap wrap-reading">
         <nav class="post-nav" aria-label="More posts">{nav}</nav>
         <aside class="post-cta">
@@ -478,6 +496,7 @@ def post_page(post, newer, older):
         answer=answer_html,
         body=body,
         authorbox=author_html,
+        cite=cite_html,
         nav="\n          ".join(nav),
         cta_heading=esc(cta_heading),
         cta_body=esc(cta_body),
