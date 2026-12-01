@@ -987,3 +987,9 @@ h2 { font-size: clamp(1.7rem, 3.4vw, 2.4rem); }
   text-decoration-thickness: 1px;
 }
 .post-body a:hover { color: var(--oxblood-hover); }
+
+/* Author box at the foot of a post. Only renders when posts.json sets author. */
+.post-author-box { margin: 40px 0 8px; padding: 18px 22px; border-left: 3px solid var(--gold); background: var(--bone); }
+.post-author-box p { margin: 0 0 6px; }
+.post-author-name { font-family: var(--font-display); font-weight: 700; }
+.post-author-role { font-size: 0.85rem; color: var(--ink); }

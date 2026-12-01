@@ -112,7 +112,7 @@ HEAD = """<!DOCTYPE html>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/styles.css?v=7">
+  <link rel="stylesheet" href="/css/styles.css?v=8">
   <meta property="og:title" content="{title}">
   <meta property="og:description" content="{description}">
   <meta property="og:image" content="{og_image}">
@@ -304,7 +304,13 @@ def render_body(blocks):
 def post_page(post, newer, older):
     body = render_body(post["paragraphs"])
 
-    meta = ['<span class="post-date">%s</span>' % pretty_date(post["date"])]
+    meta = []
+    if post.get("author"):
+        meta.append('<span class="post-author">By %s</span>' % esc(post["author"]))
+    meta.append('<span class="post-date">%s</span>' % pretty_date(post["date"]))
+    if post.get("date_modified") and post["date_modified"] != post["date"]:
+        meta.append('<span class="post-updated">Updated %s</span>'
+                    % pretty_date(post["date_modified"]))
     if post.get("tag"):
         meta.append('<span class="post-tag">%s</span>' % esc(post["tag"]))
     if post.get("area"):
@@ -339,6 +345,16 @@ def post_page(post, newer, older):
         "author": org_node(),
         "publisher": org_node(),
     }
+    if post.get("author"):
+        # A named person is a stronger authorship signal than the company.
+        # Optional per post, so older posts keep the Organization author.
+        article["author"] = {
+            "@type": "Person",
+            "name": post["author"],
+            "jobTitle": post.get("author_title", ""),
+            "worksFor": {"@type": "Organization", "name": "Talon Construction Company",
+                         "url": SITE + "/"},
+        }
     if post.get("tag"):
         article["articleSection"] = post["tag"]
     if post.get("area"):
@@ -356,7 +372,8 @@ def post_page(post, newer, older):
     ]))
 
     head = HEAD.format(
-        title="%s | Talon Construction Company" % esc(post["title"]),
+        title=(esc(post["title_tag"]) if post.get("title_tag")
+               else "%s | Talon Construction Company" % esc(post["title"])),
         description=attr(post["excerpt"]),
         canonical="%s/journal/%s/" % (SITE, post["slug"]),
         og_image=image,
@@ -364,10 +381,11 @@ def post_page(post, newer, older):
                           or "Talon Construction Company, Penn Valley, California"),
         og_type="article",
         extra_meta=(
-            '  <meta name="author" content="Talon Construction Company">\n'
+            '  <meta name="author" content="%s">\n'
             '  <meta property="article:published_time" content="%s">\n'
             '  <meta property="article:modified_time" content="%s">\n'
-            % (post["date"], modified)
+            % (attr(post.get("author") or "Talon Construction Company"),
+               post["date"], modified)
             + ('  <meta property="article:section" content="%s">\n'
                % attr(post["tag"]) if post.get("tag") else "")
         ),
@@ -417,6 +435,15 @@ def post_page(post, newer, older):
     cta_href = post.get("cta_href") or "/#contact"
     cta_label = post.get("cta_label") or "Start Your Project"
 
+    author_html = (
+        '<div class="wrap wrap-reading"><aside class="post-author-box">'
+        '<p class="post-author-name">%s</p>'
+        '<p class="post-author-role">%s</p>'
+        '<p>%s</p></aside></div>'
+        % (esc(post["author"]), esc(post.get("author_title", "")),
+           inline(post.get("author_bio", "")))
+    ) if post.get("author") else ""
+
     return head + """
     <article class="post">
       <div class="wrap wrap-reading">
@@ -431,6 +458,7 @@ def post_page(post, newer, older):
       <div class="wrap wrap-reading post-body">
 {body}
       </div>
+      {authorbox}
       <div class="wrap wrap-reading">
         <nav class="post-nav" aria-label="More posts">{nav}</nav>
         <aside class="post-cta">
@@ -449,6 +477,7 @@ def post_page(post, newer, older):
         figure=figure(post, "wide"),
         answer=answer_html,
         body=body,
+        authorbox=author_html,
         nav="\n          ".join(nav),
         cta_heading=esc(cta_heading),
         cta_body=esc(cta_body),

@@ -29,9 +29,12 @@ urls = [("%s/" % SITE, today, "monthly", "1.0")]
 
 if posts:
     # The archive changes whenever the newest post does.
-    urls.append(("%s/journal/" % SITE, posts[0]["date"], "weekly", "0.8"))
+    # lastmod is the real last edit (date_modified), not the first-publish date.
+    def mod(p):
+        return p.get("date_modified") or p["date"]
+    urls.append(("%s/journal/" % SITE, max(mod(p) for p in posts), "weekly", "0.8"))
     for p in posts:
-        urls.append(("%s/journal/%s/" % (SITE, p["slug"]), p["date"], "yearly", "0.6"))
+        urls.append(("%s/journal/%s/" % (SITE, p["slug"]), mod(p), "yearly", "0.6"))
 
 lines = ['<?xml version="1.0" encoding="UTF-8"?>',
          '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
